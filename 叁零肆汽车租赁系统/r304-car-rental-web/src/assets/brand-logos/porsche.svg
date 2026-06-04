@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="rgba(12,18,28,0.55)" stroke="rgba(255,255,255,0.35)" stroke-width="1" d="M12 2l8.5 5v10c0 3.2-2.8 5.8-8.5 7-5.7-1.2-8.5-3.8-8.5-7V7L12 2z"/>
+  <path fill="#c9a227" d="M12 4.5L18 8v8.2c0 2.1-1.9 3.9-6 4.8V12h-6v9.5c-4.1-.9-6-2.7-6-4.8V8l6-3.5z"/>
+  <text x="12" y="15.5" text-anchor="middle" fill="#1a1a1a" font-size="8" font-weight="700" font-family="system-ui,sans-serif">P</text>
+</svg>

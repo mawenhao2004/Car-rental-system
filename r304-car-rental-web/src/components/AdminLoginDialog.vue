@@ -28,6 +28,7 @@
           clearable
         />
       </el-form-item>
+      <p class="login-dialog__hint">演示账号：admin，密码：admin123456</p>
       <div class="login-dialog__actions">
         <el-button text @click="handleBack">返回</el-button>
         <el-button type="primary" :loading="submitting" @click="handleSubmit">登录</el-button>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)https://tv.sohu.com/upload/static/h5player/agent.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        <title></title>
+    <script>
+        (function () {
+            window.addEventListener('message', function (e) {
+                var origin = e.origin || e.originEvent.origin;
+                var code = e.data.code;
+                if (code === 'set') {
+                    for (_key in e.data) {
+                        if (e.data.hasOwnProperty(_key)) {
+                            if (_key !== 'code') {
+                                localStorage.setItem(_key, e.data[_key]);
+                            }
+                        }
+                    }
+                }
+                else if (code === 'get') {
+                    if (e.data.key) {
+                        var obj = {};
+                        obj[e.data.key] = localStorage.getItem(e.data.key);
+                        window.parent.postMessage(obj, origin);
+                    }
+
+                }
+                else if (code === 'update') {
+                    //播放器缓存标识
+                    var temp = {'_is_player_cache': true};
+                    //只取播放器相关localStorage
+                    for (key in localStorage) {
+                        if (localStorage.hasOwnProperty(key) && /_player_/.test(key)) {
+                            temp[key.slice(8)] = localStorage.getItem(key);
+                        }
+                    }
+                    window.parent.postMessage(temp, origin);
+                }
+            });
+
+        })();
+    </script></head>
+    
+    <body>
+    
+
+</body></html>
