@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: car-rental-system
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+    encoding:
+      charset: UTF-8
+      enabled: true
+      # Force UTF-8 on request only; do not force response (breaks image/video Content-Type)
+      force: false
+      force-request: true
+      force-response: false
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/51a_01?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-init-sql: SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: false
+      force-request: true
+      force-response: false
+
+r304:
+  system:
+    version: v0.0.33
+  rate-limit:
+    enabled: true
+    auth:
+      login-per-ip-per-minute: 20
+      login-per-phone-per-minute: 10
+      sms-per-ip-per-minute: 10
+      sms-per-phone-per-hour: 6
+      register-per-ip-per-minute: 10
+      reset-per-ip-per-minute: 10
+      phone-exists-per-ip-per-minute: 40
+  sms:
+    # provider: demo | aliyun
+    provider: demo
+    expose-demo-code: true
+    aliyun:
+      access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:}
+      access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
+      sign-name: ${ALIYUN_SMS_SIGN_NAME:}
+      template-code: ${ALIYUN_SMS_TEMPLATE_CODE:}
+  upload:
+    vehicle-dir: uploads/vehicles
+    video-dir: uploads/videos
+    site-dir: uploads/site
+  amap:
+    enabled: false
+    key: ""
