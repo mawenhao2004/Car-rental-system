@@ -1927,6 +1927,7 @@ import { fetchSystemStatus } from '../services/notice'
 import { applySiteFavicon } from '../utils/siteFavicon'
 import { resolveMediaUrl } from '../utils/mediaUrl'
 import { resolveVehicleImageUrl } from '../utils/vehicleGallery'
+import { VEHICLE_FUEL_OPTIONS } from '../utils/vehicleFuel'
 import http from '../services/http'
 import { adminLogout } from '../services/auth'
 import { clearAdminSession, resolveAdminAuthState, setAdminSession } from '../services/session'
@@ -2116,7 +2117,7 @@ const storeForm = reactive({
   hadStaffAccount: false
 })
 
-const vehicleFuelOptions = ['汽油', '纯电', '混动', '插混', '柴油']
+const vehicleFuelOptions = VEHICLE_FUEL_OPTIONS
 
 const vehicleForm = reactive({
   id: null,

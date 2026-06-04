@@ -73,8 +73,8 @@
           <el-select v-model="selectedBrand" popper-class="tenant-select-dropdown">
             <el-option v-for="item in brandOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-          <el-select v-model="selectedType" popper-class="tenant-select-dropdown">
-            <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="selectedFuelType" popper-class="tenant-select-dropdown">
+            <el-option v-for="item in fuelFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
           <div class="tenant-filters__price">
             <el-select v-model="selectedPriceUnit" popper-class="tenant-select-dropdown">
@@ -82,13 +82,17 @@
               <el-option label="按天" value="DAY" />
               <el-option label="按月" value="MONTH" />
             </el-select>
-            <el-input-number v-model="priceMin" :min="0" :max="999999" :precision="0" controls-position="right" />
+            <el-input-number v-model="priceMin" :min="0" :precision="0" controls-position="right" placeholder="最低" />
             <span>~</span>
-            <el-input-number v-model="priceMax" :min="0" :max="999999" :precision="0" controls-position="right" />
+            <el-input-number
+              v-model="priceMax"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              placeholder="不限"
+              clearable
+            />
           </div>
-          <el-select v-model="selectedUsage" popper-class="tenant-select-dropdown">
-            <el-option v-for="item in usageOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
           <el-button class="tenant-filters__reset" @click="resetFilters">重置筛选</el-button>
         </div>
         <p class="tenant-filters__summary">
@@ -222,6 +226,7 @@ import { fetchTenantFavoriteIds, toggleTenantFavorite } from '../services/favori
 import { useSiteBrand } from '../composables/useSiteBrand'
 import { fetchTenantThemeVideo, fetchTenantVehicles } from '../services/vehicle'
 import { vehicleStatusBadgeClass } from '../utils/vehicleStatusBadge'
+import { buildVehicleFuelFilterOptions } from '../utils/vehicleFuel'
 import { tenantLogout } from '../services/auth'
 import { clearTenantSession, getTenantSession, refreshTenantSession, setTenantSession } from '../services/session'
 
@@ -247,11 +252,10 @@ const favoriteBusyId = ref(null)
 const searchKeywordInput = ref('')
 const searchKeyword = ref('')
 const selectedBrand = ref('ALL')
-const selectedType = ref('ALL')
+const selectedFuelType = ref('ALL')
 const selectedPriceUnit = ref('DAY')
 const priceMin = ref(0)
-const priceMax = ref(999999)
-const selectedUsage = ref('ALL')
+const priceMax = ref(null)
 const VEHICLE_SYNC_EVENT = 'tenant-vehicles:refresh'
 const VEHICLE_SYNC_KEY = 'tenantVehiclesDirtyAt'
 const NEW_VEHICLE_WINDOW_DAYS = 7
@@ -265,20 +269,7 @@ const statusTextMap = {
   5: '维修中'
 }
 
-const typeOptions = [
-  { label: '全部类型', value: 'ALL' },
-  { label: '轿车', value: 'SEDAN' },
-  { label: 'SUV', value: 'SUV' },
-  { label: '新能源', value: 'EV' }
-]
-
-const usageOptions = [
-  { label: '全部用途', value: 'ALL' },
-  { label: '商务', value: 'BUSINESS' },
-  { label: '通勤', value: 'COMMUTE' },
-  { label: '家庭出行', value: 'FAMILY' },
-  { label: '长途旅行', value: 'TRAVEL' }
-]
+const fuelFilterOptions = computed(() => buildVehicleFuelFilterOptions(vehicles.value))
 
 const {
   basket,
@@ -371,17 +362,17 @@ const filteredVehicles = computed(() => {
     const modelName = String(vehicle.modelName || '')
     const series = String(vehicle.series || '')
     const store = String(vehicle.storeName || '')
-    const vehicleType = resolveVehicleType(vehicle)
-    const usage = resolveVehicleUsage(vehicle)
+    const fuelType = String(vehicle.fuelType || '').trim()
     const unitPrice = getPriceByUnit(Number(vehicle.dailyPrice || 0), selectedPriceUnit.value)
 
     const matchKeyword = !keyword || [brand, modelName, series, store].some((text) => text.toLowerCase().includes(keyword))
     const matchBrand = selectedBrand.value === 'ALL' || brand === selectedBrand.value
-    const matchType = selectedType.value === 'ALL' || vehicleType === selectedType.value
-    const matchPrice = unitPrice >= Number(priceMin.value || 0) && unitPrice <= Number(priceMax.value || 999999)
-    const matchUsage = selectedUsage.value === 'ALL' || usage === selectedUsage.value
-
-    return matchKeyword && matchBrand && matchType && matchPrice && matchUsage
+    const matchFuelType = selectedFuelType.value === 'ALL' || fuelType === selectedFuelType.value
+    const minPrice = Number(priceMin.value || 0)
+    const maxPriceValue = priceMax.value
+    const hasMaxPrice = maxPriceValue != null && maxPriceValue !== '' && Number.isFinite(Number(maxPriceValue))
+    const matchPrice = unitPrice >= minPrice && (!hasMaxPrice || unitPrice <= Number(maxPriceValue))
+    return matchKeyword && matchBrand && matchFuelType && matchPrice
   })
 })
 
@@ -389,8 +380,6 @@ onMounted(() => {
   void loadSiteBrand()
   currentUser.value = getTenantSession()
   void loadFavoriteIds()
-  // 每次进入租客首页都清空历史对比项，避免跨次进入残留
-  clearBasket()
   loadTenantThemeVideo(true)
   loadTenantVehicles(false)
   vehicleListPollTimer = window.setInterval(() => {
@@ -437,11 +426,10 @@ function resetFilters() {
   searchKeywordInput.value = ''
   searchKeyword.value = ''
   selectedBrand.value = 'ALL'
-  selectedType.value = 'ALL'
+  selectedFuelType.value = 'ALL'
   selectedPriceUnit.value = 'DAY'
   priceMin.value = 0
-  priceMax.value = 999999
-  selectedUsage.value = 'ALL'
+  priceMax.value = null
 }
 
 function applySearchKeyword() {
@@ -594,21 +582,6 @@ function getPriceByUnit(dailyPrice, unit) {
   if (unit === 'HOUR') return Number((dailyPrice / 24).toFixed(2))
   if (unit === 'MONTH') return Number((dailyPrice * 30).toFixed(2))
   return dailyPrice
-}
-
-function resolveVehicleType(vehicle) {
-  const text = `${vehicle.series || ''} ${vehicle.modelName || ''} ${vehicle.fuelType || ''}`.toLowerCase()
-  if (text.includes('model') || text.includes('纯电') || text.includes('ev')) return 'EV'
-  if (text.includes('suv') || text.includes('cayenne') || text.includes('x5')) return 'SUV'
-  return 'SEDAN'
-}
-
-function resolveVehicleUsage(vehicle) {
-  const text = `${vehicle.brand || ''} ${vehicle.series || ''} ${vehicle.modelName || ''}`.toLowerCase()
-  if (text.includes('奔驰') || text.includes('bmw') || text.includes('宝马') || text.includes('e300') || text.includes('530')) return 'BUSINESS'
-  if (text.includes('model') || text.includes('a6') || text.includes('通勤')) return 'COMMUTE'
-  if (text.includes('suv') || text.includes('cayenne')) return 'TRAVEL'
-  return 'FAMILY'
 }
 
 function isNewVehicle(vehicle) {

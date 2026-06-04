@@ -404,8 +404,10 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         String normalizedStatus = request.id() == null ? "0" : request.status();
         dictService.ensureVehicleStatusExists(normalizedStatus);
         String normalizedRemark = trimToNull(request.remark());
-        if (request.id() == null && request.storeId() == null) {
+        if (request.storeId() == null) {
             normalizedRemark = appendUnissuedTag(normalizedRemark);
+        } else {
+            normalizedRemark = removeUnissuedTag(normalizedRemark);
         }
         BigDecimal depositAmount = request.depositAmount() == null ? BigDecimal.ZERO : request.depositAmount();
         if (depositAmount.signum() < 0) {
