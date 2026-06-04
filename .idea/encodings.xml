@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding">
+<<<<<<< HEAD
     <file url="file://$PROJECT_DIR$/r304-car-rental-server/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+=======
+    <file url="file://$PROJECT_DIR$/叁零肆汽车租赁系统/r304-car-rental-server/src/main/java" charset="UTF-8" />
+>>>>>>> ac6c7fc78cfa5469f114967d6f135bf9a45bf68e
   </component>
 </project>
