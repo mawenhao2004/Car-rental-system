@@ -5,7 +5,7 @@
         <p class="staff-page__label">TENANT CENTER</p>
         <h1>我的订单</h1>
       </div>
-      <router-link class="admin-page__export" to="/tenant">返回首页</router-link>
+      <router-link class="tenant-page__orders-link" to="/tenant">返回首页</router-link>
     </header>
 
     <div class="admin-page__table">
@@ -310,7 +310,13 @@ async function cancelOrder(item) {
     await ElMessageBox.confirm(
       `确定取消订单 ${item.orderNo} 吗？取消后需重新下单。`,
       '取消订单',
-      { type: 'warning', confirmButtonText: '确认取消', cancelButtonText: '暂不取消' }
+      {
+        type: 'warning',
+        confirmButtonText: '确认取消',
+        cancelButtonText: '暂不取消',
+        customClass: 'tenant-confirm-dialog',
+        modalClass: 'tenant-confirm-dialog-overlay'
+      }
     )
   } catch {
     return

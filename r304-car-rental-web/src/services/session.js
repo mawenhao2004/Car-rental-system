@@ -144,7 +144,7 @@ export function getRoleForRoute(path) {
     }
     return null
   }
-  if (path.startsWith('/tenant/orders')) {
+  if (path.startsWith('/tenant/orders') || path.startsWith('/tenant/favorites')) {
     return getTenantSession()?.role ?? null
   }
   return null

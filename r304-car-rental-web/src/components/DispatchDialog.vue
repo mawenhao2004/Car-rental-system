@@ -11,7 +11,7 @@
         <span>{{ vehicle?.brand }} {{ vehicle?.modelName }}</span>
       </el-form-item>
       <el-form-item label="调度动作">
-        <el-select v-model="form.action" popper-class="r304-select-dropdown">
+        <el-select v-model="form.action" popper-class="staff-select-dropdown">
           <el-option label="调配到指定门店" value="STAY" />
           <el-option label="标记回港中" value="RETURN" />
         </el-select>
@@ -21,7 +21,7 @@
           v-model="form.targetStoreId"
           placeholder="请选择目标门店"
           filterable
-          popper-class="r304-select-dropdown"
+          popper-class="staff-select-dropdown"
         >
           <el-option
             v-for="store in stores"

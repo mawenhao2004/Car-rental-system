@@ -6,7 +6,7 @@
         <h1>我的收藏</h1>
       </div>
       <div class="tenant-favorites__header-actions">
-        <router-link class="admin-page__export" to="/tenant">返回首页</router-link>
+        <router-link class="tenant-page__orders-link" to="/tenant">返回首页</router-link>
       </div>
     </header>
 
